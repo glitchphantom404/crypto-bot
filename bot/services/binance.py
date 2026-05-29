@@ -11,4 +11,5 @@ async def get_price(symbol: str):
 
     data = response.json()
 
-    return data
+    print(data)
+    return data.get("price", "Price not found")
