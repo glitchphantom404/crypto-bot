@@ -5,7 +5,7 @@ def get_price(symbol):
 
     symbol = symbol.upper()
 
-    # Search coins
+    # Search API
     search_url = "https://api.coingecko.com/api/v3/search"
 
     response = requests.get(
@@ -17,20 +17,29 @@ def get_price(symbol):
 
     coins = data.get("coins", [])
 
-    coin_id = None
-
-    # Գտնում ենք ճիշտ symbol-ը
-    for coin in coins:
-
-        if coin["symbol"].upper() == symbol:
-            coin_id = coin["id"]
-            break
-
-    # Եթե coin չկա
-    if not coin_id:
+    if not coins:
         return None
 
-    # Price request
+    coin_id = None
+
+    # Exact symbol match
+    matching_coins = [
+        coin for coin in coins
+        if coin["symbol"].upper() == symbol
+    ]
+
+    if matching_coins:
+        # Ամենաբարձր market cap rank coin-ը
+        matching_coins.sort(
+            key=lambda x: x.get("market_cap_rank") or 999999
+        )
+
+        coin_id = matching_coins[0]["id"]
+
+    else:
+        coin_id = coins[0]["id"]
+
+    # Price API
     price_url = "https://api.coingecko.com/api/v3/simple/price"
 
     price_response = requests.get(
