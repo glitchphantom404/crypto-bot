@@ -3,26 +3,32 @@ import requests
 
 def get_price(symbol):
 
-    symbol = symbol.lower()
+    symbol = symbol.upper()
 
-    # Search coin
+    # Search coins
     search_url = "https://api.coingecko.com/api/v3/search"
 
-    search_response = requests.get(
+    response = requests.get(
         search_url,
         params={"query": symbol}
     )
 
-    search_data = search_response.json()
+    data = response.json()
 
-    coins = search_data.get("coins")
+    coins = data.get("coins", [])
 
-    # Եթե coin չգտնվեց
-    if not coins:
+    coin_id = None
+
+    # Գտնում ենք ճիշտ symbol-ը
+    for coin in coins:
+
+        if coin["symbol"].upper() == symbol:
+            coin_id = coin["id"]
+            break
+
+    # Եթե coin չկա
+    if not coin_id:
         return None
-
-    # Առաջին գտնված coin
-    coin_id = coins[0]["id"]
 
     # Price request
     price_url = "https://api.coingecko.com/api/v3/simple/price"
