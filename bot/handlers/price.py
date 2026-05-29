@@ -7,18 +7,21 @@ from bot.services.binance import get_price
 router = Router()
 
 
-router = Router()
-
-
 @router.message(Command("price"))
 async def price_handler(message: Message):
 
     try:
         parts = message.text.split()
 
+        if len(parts) < 2:
+            await message.answer(
+                "Usage: /price BTC"
+            )
+            return
+
         symbol = parts[1].upper()
 
-        price = await get_price(symbol)
+        price = get_price(symbol)
 
         await message.answer(
             f"💰 {symbol} price: {price}"
