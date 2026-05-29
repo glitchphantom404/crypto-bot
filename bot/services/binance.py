@@ -1,15 +1,16 @@
-import httpx
+import requests
 
-BASE_URL = "https://api.binance.com"
+def get_price(symbol):
+    symbol = symbol.upper() + "USDT"
 
+    url = f"https://api.binance.com/api/v3/ticker/price?symbol={symbol}"
 
-async def get_price(symbol: str):
-    url = f"{BASE_URL}/api/v3/ticker/price?symbol={symbol}"
-
-    async with httpx.AsyncClient() as client:
-        response = await client.get(url)
-
+    response = requests.get(url)
     data = response.json()
 
     print(data)
-    return data.get("price", "Price not found")
+
+    if "price" not in data:
+        return "Coin not found"
+
+    return data["price"]
