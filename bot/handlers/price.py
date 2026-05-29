@@ -13,7 +13,6 @@ async def price_handler(message: Message):
     try:
         parts = message.text.split()
 
-        # Եթե user-ը coin չի գրել
         if len(parts) < 2:
             await message.answer(
                 "Usage: /price BTC"
@@ -22,19 +21,16 @@ async def price_handler(message: Message):
 
         symbol = parts[1]
 
-        # Binance price
         price = get_price(symbol)
 
-        # Եթե coin չի գտնվել
-        if price == "Coin not found":
+        if price is None:
             await message.answer(
                 "❌ Coin not found"
             )
             return
 
-        # Success response
         await message.answer(
-            f"💰 {symbol.upper()} price: {price}$"
+            f"💰 {symbol.upper()} price: ${price:,.2f}"
         )
 
     except Exception as e:

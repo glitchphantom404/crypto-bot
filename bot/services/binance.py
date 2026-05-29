@@ -5,20 +5,24 @@ def get_price(symbol):
 
     symbol = symbol.upper()
 
-    # Եթե USDT չկա
+    # Եթե user-ը USDT չի գրել
     if not symbol.endswith("USDT"):
         symbol += "USDT"
 
-    url = f"https://api.binance.com/api/v3/ticker/price?symbol={symbol}"
+    url = "https://api.binance.com/api/v3/ticker/price"
 
-    response = requests.get(url)
+    params = {
+        "symbol": symbol
+    }
+
+    response = requests.get(url, params=params)
 
     data = response.json()
 
     print(data)
 
-    # Եթե coin չկա
+    # Եթե error կա
     if "price" not in data:
-        return "Coin not found"
+        return None
 
-    return data["price"]
+    return float(data["price"])
