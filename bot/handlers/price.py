@@ -19,7 +19,7 @@ async def price_handler(message: Message):
             )
             return
 
-        symbol = parts[1]
+        symbol = parts[1].upper()
 
         price = get_price(symbol)
 
@@ -30,7 +30,7 @@ async def price_handler(message: Message):
             return
 
         await message.answer(
-            f"💰 {symbol.upper()} price: ${price:,.2f}"
+            f"💰 {symbol} price: ${price}"
         )
 
     except Exception as e:
