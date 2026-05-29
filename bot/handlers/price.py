@@ -7,6 +7,9 @@ from bot.services.binance import get_price
 router = Router()
 
 
+router = Router()
+
+
 @router.message(Command("price"))
 async def price_handler(message: Message):
 
@@ -15,9 +18,7 @@ async def price_handler(message: Message):
 
         symbol = parts[1].upper()
 
-        data = await get_price(symbol)
-
-        price = data["price"]
+        price = await get_price(symbol)
 
         await message.answer(
             f"💰 {symbol} price: {price}"
