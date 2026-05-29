@@ -1,35 +1,45 @@
 import requests
 
 
-COINS = {
-    "BTC": "bitcoin",
-    "ETH": "ethereum",
-    "SOL": "solana",
-    "DOGE": "dogecoin",
-    "XRP": "ripple"
-}
-
-
 def get_price(symbol):
 
-    symbol = symbol.upper()
+    symbol = symbol.lower()
 
-    if symbol not in COINS:
+    # Search coin
+    search_url = "https://api.coingecko.com/api/v3/search"
+
+    search_response = requests.get(
+        search_url,
+        params={"query": symbol}
+    )
+
+    search_data = search_response.json()
+
+    coins = search_data.get("coins")
+
+    # Եթե coin չգտնվեց
+    if not coins:
         return None
 
-    coin_id = COINS[symbol]
+    # Առաջին գտնված coin
+    coin_id = coins[0]["id"]
 
-    url = "https://api.coingecko.com/api/v3/simple/price"
+    # Price request
+    price_url = "https://api.coingecko.com/api/v3/simple/price"
 
-    params = {
-        "ids": coin_id,
-        "vs_currencies": "usd"
-    }
+    price_response = requests.get(
+        price_url,
+        params={
+            "ids": coin_id,
+            "vs_currencies": "usd"
+        }
+    )
 
-    response = requests.get(url, params=params)
+    price_data = price_response.json()
 
-    data = response.json()
+    print(price_data)
 
-    print(data)
+    if coin_id not in price_data:
+        return None
 
-    return data[coin_id]["usd"]
+    return price_data[coin_id]["usd"]
