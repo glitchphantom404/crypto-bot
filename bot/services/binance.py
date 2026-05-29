@@ -8,8 +8,6 @@ def get_price(symbol):
     response = requests.get(url)
     data = response.json()
 
-    print(data)
-
     if "price" not in data:
         return "Coin not found"
 
