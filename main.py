@@ -6,7 +6,8 @@ from bot.config import BOT_TOKEN
 
 from bot.handlers.start import router as start_router
 from bot.handlers.price import router as price_router
-
+from bot.handlers.menu import router as menu_router
+from bot.handlers.search import router as search_router
 
 async def main():
 
@@ -16,7 +17,9 @@ async def main():
 
     dp.include_router(start_router)
     dp.include_router(price_router)
-
+    dp.include_router(menu_router)
+    dp.include_router(search_router)
+    
     print("Bot started...")
 
     await dp.start_polling(bot)

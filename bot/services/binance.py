@@ -37,7 +37,11 @@ def get_price(symbol):
         coin_id = matching_coins[0]["id"]
 
     else:
-        coin_id = coins[0]["id"]
+        coins.sort(
+        key=lambda x: x.get("market_cap_rank") or 999999
+    )
+
+    coin_id = coins[0]["id"]
 
     # Price API
     price_url = "https://api.coingecko.com/api/v3/simple/price"
@@ -51,7 +55,7 @@ def get_price(symbol):
     )
 
     price_data = price_response.json()
-
+    print("COIN ID:", coin_id)
     print(price_data)
 
     if coin_id not in price_data:
