@@ -1,9 +1,12 @@
 from aiogram import Router
-from aiogram.types import Message
+from aiogram.types import Message, InlineKeyboardButton
 from aiogram.fsm.context import FSMContext
+
+from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from bot.services.binance import get_price
 from bot.states.search_state import SearchState
+from bot.database import add_favorite
 
 router = Router()
 
@@ -14,9 +17,11 @@ async def process_coin_name(
     state: FSMContext
 ):
 
-    coin = message.text
+    coin = message.text.strip().upper()
+
 
     price = get_price(coin)
+
 
     if price is None:
 
@@ -24,11 +29,34 @@ async def process_coin_name(
             "❌ Coin not found"
         )
 
-    else:
+        await state.clear()
+        return
 
-        await message.answer(
-            f"🪙 {coin.upper()}\n\n"
-            f"💰 Price: ${price}"
+
+
+    keyboard = InlineKeyboardBuilder()
+
+
+    keyboard.add(
+        InlineKeyboardButton(
+            text="⭐ Add Favorite",
+            callback_data=f"fav_{coin}"
         )
+    )
+
+
+    await message.answer(
+        f"""
+🪙 <b>{coin}</b>
+
+💰 Price:
+${price}
+
+Choose action:
+""",
+        parse_mode="HTML",
+        reply_markup=keyboard.as_markup()
+    )
+
 
     await state.clear()

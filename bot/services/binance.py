@@ -1,64 +1,70 @@
 import requests
 
 
+
 def get_price(symbol):
+
+    info = get_coin_info(symbol)
+
+    if info:
+        return info["price"]
+
+    return None
+
+
+
+
+def get_coin_info(symbol):
 
     symbol = symbol.upper()
 
-    # Search API
-    search_url = "https://api.coingecko.com/api/v3/search"
+    pair = f"{symbol}USDT"
 
-    response = requests.get(
-        search_url,
-        params={"query": symbol}
-    )
 
-    data = response.json()
+    url = "https://api.binance.com/api/v3/ticker/24hr"
 
-    coins = data.get("coins", [])
 
-    if not coins:
-        return None
+    try:
 
-    coin_id = None
-
-    # Exact symbol match
-    matching_coins = [
-        coin for coin in coins
-        if coin["symbol"].upper() == symbol
-    ]
-
-    if matching_coins:
-        # Ամենաբարձր market cap rank coin-ը
-        matching_coins.sort(
-            key=lambda x: x.get("market_cap_rank") or 999999
+        response = requests.get(
+            url,
+            params={
+                "symbol": pair
+            },
+            timeout=10
         )
 
-        coin_id = matching_coins[0]["id"]
 
-    else:
-        coins.sort(
-        key=lambda x: x.get("market_cap_rank") or 999999
-    )
+        data = response.json()
 
-    coin_id = coins[0]["id"]
 
-    # Price API
-    price_url = "https://api.coingecko.com/api/v3/simple/price"
+        # Եթե Binance-ում չկա
+        if "code" in data:
+            return None
 
-    price_response = requests.get(
-        price_url,
-        params={
-            "ids": coin_id,
-            "vs_currencies": "usd"
+
+
+        return {
+
+            "name": symbol,
+
+            "price": float(
+                data["lastPrice"]
+            ),
+
+
+            "change": round(
+                float(
+                    data["priceChangePercent"]
+                ),
+                2
+            )
+
         }
-    )
 
-    price_data = price_response.json()
-    print("COIN ID:", coin_id)
-    print(price_data)
 
-    if coin_id not in price_data:
+    except Exception as e:
+
+        print("Binance error:", e)
+
         return None
-
-    return price_data[coin_id]["usd"]
